@@ -1,4 +1,4 @@
-  <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -63,12 +63,8 @@
 
     .topPad{
       position:relative;
-      left:auto;
-      right:auto;
-      top:auto;
       z-index:3;
       padding: 92px 22px 10px;
-      pointer-events:auto;
     }
 
     .pageTitle{
@@ -78,19 +74,54 @@
       align-items:flex-end;
       justify-content:space-between;
       gap:14px;
-      pointer-events:auto;
     }
 
-    .hint{
-      font-size: 12px;
-      color: rgba(234,240,255,.6);
+    /* ---- Slider controls ---- */
+    .counter{
+      padding-bottom:14px;
+      font-size:15px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
     }
 
+    .arrow{
+      position:absolute;
+      top:50%;
+      transform:translateY(-50%);
+      z-index:2;
+      width:60px;
+      height:60px;
+      display:grid;
+      place-items:center;
+      border-radius:50%;
+      border:2px solid var(--gold);
+      background: rgba(5,6,8,.82);
+      color: var(--gold);
+      font-size:28px;
+      line-height:1;
+      cursor:pointer;
+      box-shadow: 0 6px 24px rgba(0,0,0,.5);
+      transition: background .2s, color .2s, opacity .2s;
+    }
+    .arrow-prev{ left:16px; }
+    .arrow-next{ right:16px; }
+    .arrow:hover:not(:disabled){
+      background: var(--gold);
+      color: #050608;
+    }
+    .arrow:focus-visible{
+      outline:3px solid var(--text);
+      outline-offset:3px;
+    }
+    .arrow:disabled{
+      opacity:0;
+      pointer-events:none;
+    }
+
+    /* ---- Slider ---- */
     .scroller{
       position:relative;
       z-index:3;
-      min-height: calc(100vh - 54px); /* header height */
-      padding-top: 54px;
       padding-bottom: 40px;
 
       display:flex;
@@ -100,18 +131,22 @@
       scroll-snap-type: x mandatory;
       scroll-behavior:smooth;
       -webkit-overflow-scrolling: touch;
+      scrollbar-width:none;
     }
+    .scroller::-webkit-scrollbar{ display:none; }
 
+    @media (prefers-reduced-motion: reduce){
+      .scroller{ scroll-behavior:auto; }
+    }
 
     .slide{
       flex: 0 0 100%;
       scroll-snap-align: start;
-      padding: 22px 22px 22px;   /* was 98px — gives more room under header/title */
+      padding: 12px 22px 22px;
       display:flex;
-      align-items:flex-start;     /* was center — prevents upward push into header */
+      align-items:flex-start;
       justify-content:center;
     }
-
 
     .card{
       width:min(1100px, 100%);
@@ -120,15 +155,13 @@
       border-radius: 18px;
       overflow:hidden;
       box-shadow: 0 24px 80px rgba(0,0,0,.45);
-
-      max-height: calc(100vh - 54px - 90 px);
       display:flex;
       flex-direction:column;
     }
 
     .media{
       width:100%;
-      aspect-ratio: 4 / 3;   /* makes it more square */
+      aspect-ratio: 4 / 3;
       background: rgba(255,255,255,.06);
       position:relative;
     }
@@ -136,17 +169,14 @@
     .media img{
       width:100%;
       height:100%;
-      object-fit: contain;   /* prevents cropping */
+      object-fit: contain;
       display:block;
     }
-
 
     .content{
       padding: 18px 18px 20px;
       display:grid;
       gap:10px;
-
-      overflow:auto;
     }
 
     .projTitle{
@@ -159,6 +189,21 @@
       color: var(--muted);
       line-height: 1.75;
       font-size: 15.5px;
+    }
+
+    .meta{
+      margin:0;
+      color: var(--muted);
+      line-height: 1.75;
+      font-size: 14px;
+    }
+    .meta a{ color: var(--gold); }
+
+    @media (max-width: 640px){
+      .navlinks{ gap:10px; font-size:10px; }
+      .arrow{ width:46px; height:46px; font-size:22px; }
+      .arrow-prev{ left:8px; }
+      .arrow-next{ right:8px; }
     }
   </style>
 </head>
@@ -190,27 +235,104 @@
       ">
         Projects
       </h1>
+
+      <span class="counter" id="counter" aria-live="polite">1 / 2</span>
     </div>
   </div>
 
-  <main class="scroller">
-    <section class="slide">
+  <main class="scroller" id="scroller" aria-label="Projects">
+
+    <!-- Newest project -->
+    <section class="slide" aria-label="Project 1 of 2">
       <article class="card">
         <div class="media">
+          <button class="arrow arrow-prev" type="button" data-dir="-1" aria-label="Previous project">&#8592;</button>
+          <button class="arrow arrow-next" type="button" data-dir="1" aria-label="Next project">&#8594;</button>
+          <!-- Replace with your image: assets/project2.jpg -->
+          <img src="assets/project2.jpg" alt="Carbon nanotube with paired point-defect rings, simulation visualization">
+        </div>
+        <div class="content">
+          <h2 class="projTitle">How Point Defect Symmetry Controls Thermal Transport in Carbon Nanotubes</h2>
+          <p class="desc">
+            Carbon nanotubes can conduct heat as well as almost any solid, but real nanotubes contain defects that scatter heat-carrying phonons. This project asks how the arrangement of just a few defects, rather than their overall concentration, controls that loss. I designed the simulation set, placing paired defect rings at precise circumferential angles and axial positions in four 100 nm single-walled nanotubes: (6,0), (12,0), (6,6), and (12,12). Each case was run as a reverse non-equilibrium molecular dynamics simulation in LAMMPS with the AIREBO potential. Two defect types were compared at identical positions: vacancies, where the rim reconstructs through broken-bond chemistry, and 50 amu mass disorder, which keeps the bonding intact and changes only the atoms' inertia.
+          </p>
+          <p class="desc">
+            I analyzed the temperature profiles and heat flux from twenty-four defected simulations, plus pristine reference runs, to extract the localized thermal resistance of each defect ring. Resistance ranged from 1.28 × 10<sup>−11</sup> to 2.87 × 10<sup>−10</sup> K·m²/W. Tube diameter and chirality had the strongest effect, with narrow zigzag tubes the most sensitive: a single vacancy ring in the (6,0) tube added resistance equal to about 47% of the entire defect-free 100 nm tube. Vacancy rings were at least as resistive as mass-disorder rings in every chirality group, with the clearest separation in armchair tubes. Angular separation of the defects was a secondary effect, most visible in the armchair tubes.
+          </p>
+          <p class="meta">
+            Presented at ASME IMECE 2026, Vancouver, BC (paper IMECE2026-192289).<br>
+            Authors: Moath Al Hayek, Josh Ellison, and Jungkyu Park, Kennesaw State University. Supported by NSF Grant No. 2346976.
+          </p>
+        </div>
+      </article>
+    </section>
+
+    <!-- Older project -->
+    <section class="slide" aria-label="Project 2 of 2">
+      <article class="card">
+        <div class="media">
+          <button class="arrow arrow-prev" type="button" data-dir="-1" aria-label="Previous project">&#8592;</button>
+          <button class="arrow arrow-next" type="button" data-dir="1" aria-label="Next project">&#8594;</button>
           <img src="assets/project1.jpg" alt="BNNT-hBN junction simulation visualization">
         </div>
         <div class="content">
           <h2 class="projTitle">Thermal Transport Properties of Deformed Nanomaterials</h2>
           <p class="desc">
             My specific contribution to this research focused on the development, implementation, and validation of custom simulation workflows to accurately model hexagonal boron nitride nanotube–nanosheet junctions using LAMMPS. I played a central role in coding and refining the atomic geometry construction, with particular emphasis on precise junction alignment between nanotubes and sheets. This alignment was critical to avoid artificial atomic overlap or local lattice mismatches that could introduce spurious phonon scattering or impedance, which would otherwise contaminate the thermal transport results. By ensuring registry-consistent junctions and stable bonded interfaces, the simulations reliably captured intrinsic phonon transport behavior rather than geometric artifacts. Using RNEMD-based thermal transport calculations under controlled mechanical deformation protocols, the results demonstrated that the thermal resistance of these hBN-based junction structures remains effectively unchanged under applied mechanical strain, indicating strong robustness of phonon transport pathways in properly aligned BNNT–hBN systems.
-
-            Presented at ASME IMECE (Oral Presentation), ASME IMECE (Poster Presentation), KSU Fall Symposium (Oral Presentation).
-            Publication: Hayek, M.A., Patel, A., Ellison, J., Park, J. “Strain-Engineered Thermal Transport at One- to Two-Dimensional Junctions in 3D Nanostructures.” C, 2026, 12(1), https://doi.org/10.3390/c12010001
+          </p>
+          <p class="meta">
+            Presented at ASME IMECE (Oral Presentation), ASME IMECE (Poster Presentation), KSU Fall Symposium (Oral Presentation).<br>
+            Publication: Hayek, M.A., Patel, A., Ellison, J., Park, J. “Strain-Engineered Thermal Transport at One- to Two-Dimensional Junctions in 3D Nanostructures.” C, 2026, 12(1), <a href="https://doi.org/10.3390/c12010001">https://doi.org/10.3390/c12010001</a>
           </p>
         </div>
       </article>
     </section>
+
   </main>
+
+  <script>
+    (function () {
+      const scroller = document.getElementById('scroller');
+      const slides = scroller.querySelectorAll('.slide');
+      const counter = document.getElementById('counter');
+      const total = slides.length;
+
+      function currentIndex() {
+        return Math.round(scroller.scrollLeft / scroller.clientWidth);
+      }
+
+      function goTo(i) {
+        i = Math.max(0, Math.min(total - 1, i));
+        scroller.scrollTo({ left: i * scroller.clientWidth });
+      }
+
+      function update() {
+        const i = currentIndex();
+        counter.textContent = (i + 1) + ' / ' + total;
+        scroller.querySelectorAll('.arrow-prev').forEach(function (b) { b.disabled = i === 0; });
+        scroller.querySelectorAll('.arrow-next').forEach(function (b) { b.disabled = i === total - 1; });
+      }
+
+      scroller.addEventListener('click', function (e) {
+        const btn = e.target.closest('.arrow');
+        if (btn) goTo(currentIndex() + Number(btn.dataset.dir));
+      });
+      scroller.addEventListener('scroll', update, { passive: true });
+      window.addEventListener('resize', function () {
+        scroller.style.scrollBehavior = 'auto';
+        goTo(currentIndex());
+        scroller.style.scrollBehavior = '';
+        update();
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'ArrowLeft') goTo(currentIndex() - 1);
+        if (e.key === 'ArrowRight') goTo(currentIndex() + 1);
+      });
+
+      update();
+    })();
+  </script>
 
 </body>
 </html>
