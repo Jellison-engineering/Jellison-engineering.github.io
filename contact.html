@@ -13,7 +13,7 @@
       --purple: #0026FF;
       --gold: #ffd700;
       --line: rgba(255,255,255,.12);
-      --card: rgba(0,0,0,.32);
+      --card: rgba(0,0,0,.42);
     }
 
     *{ box-sizing:border-box; }
@@ -25,6 +25,27 @@
       background: var(--bg);
       color: var(--text);
       overflow-x:hidden;
+    }
+
+    /* ---------- BACKGROUND ---------- */
+    #lava{
+      position:fixed;
+      inset:0;
+      width:100%;
+      height:100%;
+      z-index:0;
+      pointer-events:none;
+      opacity:.4;
+      filter: blur(2px) saturate(1.15);
+    }
+
+    .vignette{
+      position:fixed;
+      inset:0;
+      z-index:1;
+      pointer-events:none;
+      background:
+        radial-gradient(1100px 650px at 50% 45%, rgba(0,0,0,.25), rgba(0,0,0,.75) 75%);
     }
 
     /* ---------- RIBBON ---------- */
@@ -74,55 +95,148 @@
       margin: 0 auto;
     }
 
-    /* ---------- CONTENT ---------- */
-    .pageWrap{
-      max-width:1100px;
-      margin: 0 auto;
-      padding: 22px;
+    .status{
       display:flex;
-      justify-content:center;
+      align-items:center;
+      gap:12px;
+      margin: 0 0 6px;
+      font-size: clamp(16px, 2vw, 20px);
+      color: var(--muted);
+      line-height:1.5;
     }
 
-    .card{
-      width:100%;
+    .dot{
+      flex:0 0 auto;
+      width:10px;
+      height:10px;
+      border-radius:50%;
+      background: var(--gold);
+      box-shadow: 0 0 0 0 rgba(255,215,0,.55);
+      animation: ping 2.4s ease-out infinite;
+    }
+
+    @keyframes ping{
+      0%   { box-shadow: 0 0 0 0 rgba(255,215,0,.55); }
+      70%  { box-shadow: 0 0 0 12px rgba(255,215,0,0); }
+      100% { box-shadow: 0 0 0 0 rgba(255,215,0,0); }
+    }
+
+    @media (prefers-reduced-motion: reduce){
+      .dot{ animation:none; }
+    }
+
+    /* ---------- CONTENT ---------- */
+    .pageWrap{
+      position:relative;
+      z-index:3;
+      max-width:1100px;
+      margin: 0 auto;
+      padding: 22px 22px 60px;
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap:18px;
+    }
+
+    .linkCard{
+      display:flex;
+      flex-direction:column;
+      gap:14px;
+      padding: 22px;
+      min-height:170px;
+      color: var(--text);
+      text-decoration:none;
       background: var(--card);
       border: 1px solid var(--line);
       border-radius: 18px;
-      padding: 28px;
+      backdrop-filter: blur(6px);
       box-shadow: 0 24px 80px rgba(0,0,0,.45);
-      display:grid;
-      gap:22px;
+      transition: transform .18s ease, border-color .18s ease, background .18s ease;
     }
 
-    .item span{
-      display:block;
+    .linkCard:hover,
+    .linkCard:focus-visible{
+      transform: translateY(-4px);
+      border-color: rgba(255,215,0,.6);
+      background: rgba(255,215,0,.06);
+    }
+
+    .linkCard:focus-visible{
+      outline:2px solid var(--gold);
+      outline-offset:3px;
+    }
+
+    .icon{
+      width:44px;
+      height:44px;
+      display:grid;
+      place-items:center;
+      border-radius:12px;
+      border:1px solid rgba(255,215,0,.4);
+      color: var(--gold);
+    }
+    .icon svg{ width:22px; height:22px; fill:currentColor; }
+
+    .label{
       font-size:12px;
       letter-spacing:.12em;
       text-transform:uppercase;
       color: rgba(234,240,255,.55);
-      margin-bottom:6px;
     }
 
-    .item a{
-      color: var(--text);
+    .handle{
+      margin-top:auto;
+      font-size:17px;
+      font-weight:600;
+      word-break:break-word;
+    }
+
+    .actions{
+      display:flex;
+      flex-wrap:wrap;
+      gap:14px;
+      margin-top:26px;
+    }
+
+    .cta{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      gap:8px;
+      padding: 12px 18px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,215,0,.55);
+      background: rgba(255,215,0,.92);
+      color: #111;
+      font: inherit;
+      font-weight: 800;
       text-decoration:none;
-      font-size:18px;
+      cursor:pointer;
+      box-shadow: 0 14px 60px rgba(255,215,0,.18);
+      transition: transform .15s ease, filter .15s ease, background .15s ease;
     }
+    .cta:hover{ transform: translateY(-1px); filter: brightness(1.05); }
+    .cta:focus-visible{ outline:2px solid var(--text); outline-offset:3px; }
 
-    .item a:hover{
+    .cta.secondary{
+      background: transparent;
       color: var(--gold);
+      box-shadow:none;
     }
+    .cta.secondary:hover{ background: rgba(255,215,0,.08); filter:none; }
 
-    .note{
-      color: var(--muted);
-      font-size:14px;
-      line-height:1.7;
-      margin-top:10px;
+    @media (max-width:720px){
+      .ribbon{ padding:0 14px; }
+      .navlinks{ gap:12px; font-size:11px; }
     }
   </style>
 </head>
 
 <body>
+  <canvas id="lava" aria-hidden="true"></canvas>
+  <div class="vignette"></div>
 
   <!-- ---------- NAV ---------- -->
   <header class="ribbon">
@@ -151,39 +265,172 @@
       ">
         Contact
       </h1>
+      <p class="status">
+        <span class="dot" aria-hidden="true"></span>
+        Open to engineering internships, research opportunities, and collaborative technical projects.
+      </p>
     </div>
   </div>
 
   <!-- ---------- CONTENT ---------- -->
   <main class="pageWrap">
-    <section class="card">
 
-      <div class="item">
-        <span>Email</span>
-        <a href="mailto:jd.ellison@outlook.com">jd.ellison@outlook.com</a>
-      </div>
+    <div class="grid">
+      <a class="linkCard" href="mailto:jelli172@students.kennesaw.edu">
+        <span class="icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M3 5h18a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zm.9 2 8.1 6.1L20.1 7H3.9zM4 17h16V9.3l-8 6-8-6V17z"/></svg>
+        </span>
+        <span class="label">Email</span>
+        <span class="handle">jelli172@students.kennesaw.edu</span>
+      </a>
 
-      <div class="item">
-        <span>LinkedIn</span>
-        <a href="https://www.linkedin.com/in/joshua-ellison-ba09352b2/" target="_blank">
-          linkedin.com/in/joshua-ellison-ba09352b2
-        </a>
-      </div>
+      <a class="linkCard" href="https://www.linkedin.com/in/joshua-ellison-ba09352b2/" target="_blank" rel="noopener">
+        <span class="icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.75h4V21H3V9.75zm6.5 0h3.8v1.6h.06c.53-1 1.84-2.06 3.8-2.06 4.06 0 4.8 2.67 4.8 6.14V21h-4v-5.4c0-1.29-.03-2.95-1.8-2.95-1.8 0-2.07 1.4-2.07 2.86V21h-4V9.75z"/></svg>
+        </span>
+        <span class="label">LinkedIn</span>
+        <span class="handle">linkedin.com/in/joshua-ellison-ba09352b2</span>
+      </a>
 
-      <div class="item">
-        <span>GitHub</span>
-        <a href="https://github.com/Jellison-engineering" target="_blank">
-          github.com/Jellison-engineering
-        </a>
-      </div>
+      <a class="linkCard" href="https://github.com/Jellison-engineering" target="_blank" rel="noopener">
+        <span class="icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.69 1.25 3.35.96.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.62 1.59.23 2.76.11 3.05.74.81 1.18 1.83 1.18 3.09 0 4.42-2.69 5.39-5.25 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5z"/></svg>
+        </span>
+        <span class="label">GitHub</span>
+        <span class="handle">github.com/Jellison-engineering</span>
+      </a>
+    </div>
 
-      <p class="note">
-        I am open to engineering internships, research opportunities, and
-        collaborative technical projects.
-      </p>
+    <div class="actions">
+      <button class="cta" id="copyBtn" type="button">Copy email address</button>
+      <a class="cta secondary" href="assets/Resume.pdf" download>Download resume (PDF)</a>
+    </div>
 
-    </section>
   </main>
 
+  <script>
+    /* ---- Copy email ---- */
+    (function () {
+      var btn = document.getElementById('copyBtn');
+      var email = 'jelli172@students.kennesaw.edu';
+      var original = btn.textContent;
+
+      function done(ok) {
+        btn.textContent = ok ? 'Copied!' : 'Press Ctrl+C to copy: ' + email;
+        setTimeout(function () { btn.textContent = original; }, 2000);
+      }
+
+      function fallback() {
+        var ta = document.createElement('textarea');
+        ta.value = email;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        var ok = false;
+        try { ok = document.execCommand('copy'); } catch (e) {}
+        document.body.removeChild(ta);
+        done(ok);
+      }
+
+      btn.addEventListener('click', function () {
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(email).then(function () { done(true); }, fallback);
+        } else {
+          fallback();
+        }
+      });
+    })();
+  </script>
+
+  <script>
+    /* Lava-lamp background (same effect as the home page, dimmer here). */
+    (function () {
+      var canvas = document.getElementById('lava');
+      var ctx = canvas.getContext('2d');
+
+      var SPEED = 1;
+      var GOLD  = [255, 196, 0];
+      var BLUE  = [20, 60, 255];
+
+      var P = Math.PI;
+      var blobs = [
+        { c:0, x:.38, ax:.34, fx:.23, px:0.0, y:.50, ay:.30, fy:.31, py:0.0, r:.25, ra:.32, rf:.21, rp:0 },
+        { c:0, x:.70, ax:.22, fx:.37, px:2.0, y:.35, ay:.28, fy:.27, py:1.0, r:.13, ra:.25, rf:.33, rp:1 },
+        { c:0, x:.55, ax:.30, fx:.19, px:4.1, y:.70, ay:.22, fy:.41, py:2.2, r:.10, ra:.30, rf:.29, rp:2 },
+        { c:1, x:.62, ax:.34, fx:.21, px:P,   y:.50, ay:.30, fy:.29, py:P,   r:.25, ra:.32, rf:.21, rp:P },
+        { c:1, x:.30, ax:.22, fx:.35, px:5.1, y:.65, ay:.28, fy:.25, py:3.0, r:.13, ra:.25, rf:.33, rp:P+1 },
+        { c:1, x:.50, ax:.30, fx:.17, px:1.3, y:.30, ay:.22, fy:.39, py:4.2, r:.10, ra:.30, rf:.29, rp:P+2 }
+      ];
+
+      var W = 192, H = 108, img;
+
+      function resize() {
+        H = Math.max(60, Math.round(W * window.innerHeight / window.innerWidth));
+        canvas.width = W;
+        canvas.height = H;
+        img = ctx.createImageData(W, H);
+      }
+
+      function smooth(e0, e1, x) {
+        var t = Math.min(1, Math.max(0, (x - e0) / (e1 - e0)));
+        return t * t * (3 - 2 * t);
+      }
+
+      function draw(time) {
+        var t = time * 0.001 * SPEED;
+        var A = W / H;
+        var n = blobs.length, bx = [], by = [], br2 = [];
+
+        for (var i = 0; i < n; i++) {
+          var b = blobs[i];
+          bx[i] = (b.x + b.ax * Math.sin(b.fx * t + b.px)) * A;
+          by[i] = b.y + b.ay * Math.sin(b.fy * t + b.py);
+          var r = b.r * (1 + b.ra * Math.sin(b.rf * t + b.rp));
+          br2[i] = r * r;
+        }
+
+        var d = img.data, k = 0;
+        for (var py = 0; py < H; py++) {
+          var y = py / H;
+          for (var px = 0; px < W; px++) {
+            var x = (px / W) * A;
+            var g = 0, bl = 0;
+            for (var j = 0; j < n; j++) {
+              var dx = x - bx[j], dy = y - by[j];
+              var f = br2[j] / (dx * dx + dy * dy + 0.0001);
+              if (blobs[j].c === 0) g += f; else bl += f;
+            }
+            var total = g + bl;
+            var alpha = smooth(0.8, 1.3, total) * 0.9;
+            if (alpha <= 0.002) {
+              d[k] = d[k+1] = d[k+2] = d[k+3] = 0;
+            } else {
+              var mix = smooth(0.40, 0.60, g / total);
+              var shade = 0.55 + 0.45 * smooth(1.0, 3.0, total);
+              d[k]   = (BLUE[0] + (GOLD[0] - BLUE[0]) * mix) * shade;
+              d[k+1] = (BLUE[1] + (GOLD[1] - BLUE[1]) * mix) * shade;
+              d[k+2] = (BLUE[2] + (GOLD[2] - BLUE[2]) * mix) * shade;
+              d[k+3] = alpha * 255;
+            }
+            k += 4;
+          }
+        }
+        ctx.putImageData(img, 0, 0);
+      }
+
+      resize();
+
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        draw(20000);
+        window.addEventListener('resize', function () { resize(); draw(20000); });
+        return;
+      }
+
+      window.addEventListener('resize', resize);
+      function loop(now) { draw(now); requestAnimationFrame(loop); }
+      requestAnimationFrame(loop);
+    })();
+  </script>
 </body>
 </html>
